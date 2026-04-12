@@ -1,11 +1,15 @@
 ---
+name: edit-agent
+description: |
+  Edit an existing Belake.ai agent's properties in the import file. Modify name,
+  description, prompt, suggested prompts, or any other field. Use when the user
+  wants to modify an agent, update a prompt, change agent settings, or improve
+  an existing agent in a .belake.json file.
 user-invocable: true
-description: "Edit an existing Belake.ai agent's properties in the import file. Modify name, description, prompt, suggested prompts, or any other field."
 argument-hint: "<agent name or refId> <changes, e.g. 'change the prompt to be more formal'>"
 allowed-tools: Read, Write, Glob, Grep
 context: fork
 agent: belake-author
-name: edit-agent
 ---
 
 # Edit Agent

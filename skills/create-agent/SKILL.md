@@ -1,11 +1,15 @@
 ---
+name: create-agent
+description: |
+  Create a new Belake.ai agent definition in the import file. Generates name,
+  description, system prompt, and suggested prompts from a natural-language
+  requirement. Use when the user wants to create an agent, build a chatbot,
+  generate a .belake.json file, or scaffold agent configuration for Belake.ai.
 user-invocable: true
-description: "Create a new Belake.ai agent definition in the import file. Generates name, description, system prompt, and suggested prompts from a natural-language requirement."
 argument-hint: "<agent description, e.g. 'customer support agent for a SaaS company'>"
 allowed-tools: Read, Write, Glob, Grep
 context: fork
 agent: belake-author
-name: create-agent
 ---
 
 # Create Agent

@@ -1,47 +1,62 @@
-# Skills for Belake.ai
+# belakeai/skills — AI agent skills for Belake.ai
 
-A skill plugin for AI coding tools (Claude Code, GitHub Copilot CLI) to rapidly create agent implementation packages for the [Belake.ai](https://belake.ai) platform.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Describe your requirements in natural language, and the skills generate a standardized `.belake.json` import file that you can upload to Belake.ai to auto-create all your agents.
+Reusable AI agent skills for [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview), [Cursor](https://www.cursor.com/), [GitHub Copilot](https://github.com/features/copilot), and other AI coding agents — built to be installed via the [skills.sh](https://skills.sh) ecosystem.
 
-## Quick Start
+Each skill encodes real-world workflows for creating and managing AI agents on the [Belake.ai](https://belake.ai) platform. Describe your requirements in natural language, and the skills generate a standardized `.belake.json` import file that you can upload to Belake.ai to auto-create all your agents.
 
-### Install the Plugin
+Built by **[Belake.ai](https://belake.ai)** — the enterprise AI agent platform for building, deploying, and managing conversational AI agents at scale.
+
+## Installation
+
+### Option 1: Install All Skills
+
+```bash
+npx skills add belakeai/skills-for-belake
+```
+
+### Option 2: Install Specific Skills
+
+```bash
+npx skills add belakeai/skills-for-belake@create-agent
+npx skills add belakeai/skills-for-belake@edit-agent
+```
+
+### Option 3: Claude Code Plugin
 
 ```bash
 claude plugin install belakeai/skills-for-belake
 ```
 
-### Create Your First Agent
+### Manual Installation
 
-```
-@belake:create-agent Create a customer support agent for Acme Corp that handles billing and technical issues
-```
+Copy to your skills directory:
 
-The skill will:
-1. Ask you where to save the file
-2. Generate the agent with a complete system prompt, suggested prompts, and all metadata
-3. Save a `.belake.json` file ready for import
+```bash
+# Claude Code (global)
+cp -r skills/<skill-name> ~/.claude/skills/
 
-### Edit an Agent
+# Claude Code (project-level)
+cp -r skills/<skill-name> .claude/skills/
 
-```
-@belake:edit-agent Make the customer support agent's prompt more formal and add Portuguese language support
+# Cursor
+cp -r skills/<skill-name> .cursor/skills/
 ```
 
 ## Available Skills
 
-| Skill | Description |
-|---|---|
-| `/belake:create-agent` | Create a new agent from natural-language requirements |
-| `/belake:edit-agent` | Edit an existing agent's properties |
+| Skill | Description | Triggers |
+|-------|-------------|----------|
+| `create-agent` | Create a new Belake.ai agent definition with name, system prompt, suggested prompts, and all metadata from a natural-language description | User wants to create an agent, build a chatbot, generate a `.belake.json` file, scaffold agent config |
+| `edit-agent` | Edit an existing agent's properties — prompt, name, model, tools, departments, or any other field | User wants to modify an agent, update a prompt, change agent settings, improve an existing agent |
 
 ## Agent Templates
 
-Templates are available as starting points when creating agents. Just describe the type of agent you need and the skill will use the closest matching template.
+Templates are available as starting points when creating agents. Describe the type of agent you need and the skill will use the closest matching template.
 
 | Template | Best For |
-|---|---|
+|----------|----------|
 | `customer-support` | Customer inquiries, troubleshooting, escalation |
 | `sales-assistant` | Lead qualification, product info, pricing |
 | `hr-onboarding` | New employee guidance, policies, benefits |
@@ -51,9 +66,20 @@ Templates are available as starting points when creating agents. Just describe t
 | `content-writer` | Marketing copy, blog posts, social media |
 | `internal-ops` | Process management, reporting, workflows |
 
+## Quick Example
+
+```
+Create a customer support agent for Acme Corp that handles billing and technical issues
+```
+
+The skill will:
+1. Ask you where to save the file
+2. Generate the agent with a complete system prompt, suggested prompts, and all metadata
+3. Save a `.belake.json` file ready for import into Belake.ai
+
 ## Import File Format
 
-The `.belake.json` file follows a standardized schema:
+The generated `.belake.json` file follows a standardized schema:
 
 ```json
 {
@@ -89,8 +115,8 @@ The `.belake.json` file follows a standardized schema:
 
 ### Key Concepts
 
-- **`refId`** — Local reference ID for each agent. Resolved to a real MongoDB ObjectId during import.
-- **`references`** — Symbolic names for resources that already exist in your Belake instance (language models, departments, tools). You map them to real resources during the import step in the UI.
+- **`refId`** — Local reference ID for each agent. Resolved to a real ID during import.
+- **`references`** — Symbolic names for resources in your Belake instance (language models, departments, tools). Mapped to real resources during import.
 - **`resources.agents`** — Array of agent definitions to create.
 
 ## How Import Works
@@ -104,16 +130,21 @@ The `.belake.json` file follows a standardized schema:
 ## Project Structure
 
 ```
-.claude-plugin/          Plugin metadata
-hooks/                   Session initialization
-agents/                  Sub-agent definitions
-  belake-author.md       Creates/edits agents
 skills/                  Skill implementations
   create-agent/          Create new agent
   edit-agent/            Edit existing agent
+  _project-context/      Shared project context (internal)
+  _reference/            API reference data (internal)
 templates/agents/        Pre-built agent templates
 reference/               JSON schema and API docs
+agents/                  Sub-agent definitions
+hooks/                   Session initialization (Claude Code)
 ```
+
+## Connect
+
+- [Belake.ai Platform](https://belake.ai)
+- [GitHub](https://github.com/belakeai)
 
 ## Contributing
 
