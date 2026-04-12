@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://belake.ai/schemas/import/v1.json",
+  "title": "Belake Import Format",
+  "description": "Standardized import format for Belake.ai agent implementations. Generate this file using the Belake skills and import it into the Belake.ai platform to auto-create agents.",
+  "type": "object",
+  "required": ["version", "metadata", "resources"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version for forward compatibility"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name", "description", "createdAt"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of this implementation package",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "What this implementation does",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string",
+          "description": "Who created this implementation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 last update timestamp"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tags for categorizing this implementation"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Target client name for this implementation"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "description": "Named references for resources that already exist in the target Belake instance. During import, the user maps these symbolic names to real IDs.",
+      "properties": {
+        "languageModels": {
+          "type": "object",
+          "description": "Language model references. Key is a symbolic name, value describes the model.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name of the language model"
+              },
+              "provider": {
+                "type": "string",
+                "description": "Provider (e.g., openai, azure, anthropic)"
+              },
+              "description": {
+                "type": "string",
+                "description": "Description or notes about this model"
+              }
+            }
+          }
+        },
+        "departments": {
+          "type": "object",
+          "description": "Department references. Key is a symbolic name.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Department display name"
+              }
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "description": "Tool references. Key is a symbolic name.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Tool display name"
+              },
+              "description": {
+                "type": "string",
+                "description": "What this tool does"
+              }
+            }
+          }
+        },
+        "datasources": {
+          "type": "object",
+          "description": "Datasource references. Key is a symbolic name.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Datasource display name"
+              },
+              "type": {
+                "type": "string",
+                "description": "Datasource type (e.g., sql, mongodb, api)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["agents"],
+      "description": "All resources to be created during import",
+      "properties": {
+        "agents": {
+          "type": "array",
+          "description": "Array of agent definitions to create",
+          "items": {
+            "$ref": "#/$defs/Agent"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Agent": {
+      "type": "object",
+      "required": ["refId", "name", "description", "prompt", "languageModelRef"],
+      "properties": {
+        "refId": {
+          "type": "string",
+          "pattern": "^agent-[a-z0-9-]+$",
+          "description": "Local reference ID (e.g., 'agent-customer-support'). Used for cross-references within this file. Resolved to a real ID at import time."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Agent display name"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Agent description explaining its purpose"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["CUSTOM", "DEFAULT", "INTERNAL", "GENERIC"],
+          "default": "CUSTOM",
+          "description": "Agent type. Use CUSTOM for user-created agents."
+        },
+        "languageModelRef": {
+          "type": "string",
+          "description": "Symbolic reference key into references.languageModels (e.g., 'gpt-4o')"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 10,
+          "description": "System prompt for the agent. This is the core instruction that defines the agent's behavior."
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Agent quality score (0-100)"
+        },
+        "isDraft": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the agent should be created as a draft"
+        },
+        "departmentRefs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Symbolic reference keys into references.departments"
+        },
+        "toolRefs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Symbolic reference keys into references.tools"
+        },
+        "datasourceRef": {
+          "type": "string",
+          "description": "Symbolic reference key into references.datasources"
+        },
+        "showSQLQuery": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to show SQL queries in the agent's context. Useful for data-analysis agents."
+        },
+        "suggestedPrompts": {
+          "type": "array",
+          "description": "Conversation starter prompts shown to users in the chat interface",
+          "items": {
+            "$ref": "#/$defs/SuggestedPrompt"
+          }
+        },
+        "promptScore": {
+          "$ref": "#/$defs/PromptScore",
+          "description": "Prompt quality evaluation. Auto-generated by the score-prompt skill."
+        }
+      }
+    },
+    "SuggestedPrompt": {
+      "type": "object",
+      "required": ["title", "message"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short title displayed as a button/chip in the chat UI"
+        },
+        "message": {
+          "type": "string",
+          "description": "The full message sent to the agent when the user clicks the prompt"
+        }
+      }
+    },
+    "PromptScore": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Overall prompt quality score"
+        },
+        "quality_level": {
+          "type": "string",
+          "enum": ["poor", "basic", "good", "excellent"],
+          "description": "Quality classification"
+        },
+        "analysis": {
+          "type": "object",
+          "description": "Detailed analysis per dimension",
+          "properties": {
+            "clarity_and_specificity": {
+              "type": "object",
+              "properties": {
+                "score": { "type": "number" },
+                "observations": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "internal_consistency": {
+              "type": "object",
+              "properties": {
+                "score": { "type": "number" },
+                "observations": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "checklist": {
+          "type": "object",
+          "description": "Boolean checklist of prompt characteristics",
+          "properties": {
+            "has_role": { "type": "boolean" },
+            "has_context": { "type": "boolean" },
+            "has_constraints": { "type": "boolean" },
+            "has_examples": { "type": "boolean" },
+            "has_output_format": { "type": "boolean" },
+            "clear_requirements": { "type": "boolean" },
+            "consistent_formatting": { "type": "boolean" }
+          }
+        },
+        "improvements": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Suggested improvements for the prompt"
+        },
+        "strengths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Identified strengths of the prompt"
+        }
+      }
+    }
+  }
+}

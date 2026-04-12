@@ -1,0 +1,8 @@
+{
+  "name": "belake",
+  "version": "1.0.0",
+  "description": "Belake.ai agent implementation toolkit. Create, edit, and export agent implementation packages as standardized JSON import files for rapid client deployment.",
+  "author": {
+    "name": "Belake.ai"
+  }
+}

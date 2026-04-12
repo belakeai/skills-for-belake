@@ -1,0 +1,17 @@
+{
+  "name": "skills-for-belake",
+  "owner": {
+    "name": "Belake.ai"
+  },
+  "metadata": {
+    "description": "Belake.ai skills for AI coding agents — create, edit, validate, and export agent implementation packages"
+  },
+  "plugins": [
+    {
+      "name": "belake",
+      "description": "Belake.ai agent implementation toolkit. Create, edit, and export agent implementation packages as standardized JSON import files.",
+      "version": "1.0.0",
+      "source": "./"
+    }
+  ]
+}
